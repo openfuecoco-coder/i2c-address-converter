@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I2C Address Converter</title>
+    <style>
+        body { font-family: sans-serif; background-color: #FDFBF7; color: #4A4036; padding: 20px; display: flex; justify-content: center; }
+        .container { max-width: 500px; width: 100%; background: #E8E4D9; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #4A4036; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #C4B5A5; border-radius: 4px; box-sizing: border-box; }
+        .result { margin-top: 20px; padding: 15px; background: #fff; border-radius: 4px; border-left: 5px solid #C4B5A5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>I2C Converter</h1>
+        <label for="address">7-bit I2C Address (Hex, e.g. 0x3C)</label>
+        <input type="text" id="address" value="0x3C" placeholder="0x3C">
+        
+        <div class="result" id="output">
+            Loading...
+        </div>
+    </div>
+    <script>
+        const input = document.getElementById('address');
+        const output = document.getElementById('output');
+
+        function update() {
+            let val = input.value.trim();
+            let addr = parseInt(val.replace('0x', ''), 16);
+            if (isNaN(addr)) {
+                output.innerText = "Invalid hex address";
+                return;
+            }
+            const write = (addr << 1) & 0xFF;
+            const read = ((addr << 1) | 1) & 0xFF;
+            output.innerHTML = `
+                <strong>7-bit:</strong> 0x${addr.toString(16).toUpperCase().padStart(2, '0')}<br>
+                <strong>Write (8-bit):</strong> 0x${write.toString(16).toUpperCase().padStart(2, '0')}<br>
+                <strong>Read (8-bit):</strong> 0x${read.toString(16).toUpperCase().padStart(2, '0')}
+            `;
+        }
+        input.addEventListener('input', update);
+        update();
+    </script>
+</body>
+</html>
